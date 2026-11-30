@@ -2,10 +2,11 @@
 Study/
 BlueARP_Win_VST3_v2.8.8c/
 docs/*
+!docs/card.png
 !docs/guide/
 docs/guide/*
-!docs/guide/Arp-Attack-User-Guide.md
 !docs/guide/Arp-Attack-User-Guide.pdf
+!docs/guide/Arp-Attack-User-Guide.html
 
 # Prior firmware iterations and old SDK builds
 Old Builds/

@@ -1,0 +1,9 @@
+{
+  "what": "Generative MIDI performance arpeggiator and pattern instrument for the M-VAVE FM-1.",
+  "author": "Vern Sakai",
+  "kinds": ["groove"],
+  "cheat": "https://raw.githubusercontent.com/TopRouser/ArpAttack/main/docs/guide/Arp-Attack-User-Guide.pdf",
+  "image": "docs/card.png",
+  "color": "#FF7A00",
+  "sounds": "none"
+}
