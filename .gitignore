@@ -1,0 +1,40 @@
+# Study, reference manuals, third-party tools, and design/planning docs
+Study/
+BlueARP_Win_VST3_v2.8.8c/
+docs/
+
+# Prior firmware iterations and old SDK builds
+Old Builds/
+FM1-Open-V14-Development-Kit/Old Builds/
+
+# Compiled binaries, object files, archives, and logs
+*.o
+*.obj
+*.a
+*.exe
+*.elf
+*.map
+*.log
+*.hex
+*.bin
+*.dll
+*.aaxplugin
+*.vst3
+*.fxp
+*.fxb
+
+# Emulator captures, screenshots, and audio test files
+*.bmp
+*.png
+*.ppm
+*.wav
+
+# Build output directories and local toolchain
+build/
+toolchain/
+arp-attack/build/
+arp-attack/port/fm1/build/
+arp-attack/tests/host/out/
+
+# Uncomment the line below ONLY if you want to commit the main release .fwsc file:
+# !build/fm1-arp-attack-p1/generated/ARP_ATTACK_P1.fwsc

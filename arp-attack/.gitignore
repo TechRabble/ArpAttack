@@ -1,0 +1,4 @@
+tests/host/out/
+*.obj
+*.exe
+*.pdb
