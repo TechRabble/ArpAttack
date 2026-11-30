@@ -1,7 +1,11 @@
 # Study, reference manuals, third-party tools, and design/planning docs
 Study/
 BlueARP_Win_VST3_v2.8.8c/
-docs/
+docs/*
+!docs/guide/
+docs/guide/*
+!docs/guide/Arp-Attack-User-Guide.md
+!docs/guide/Arp-Attack-User-Guide.pdf
 
 # Prior firmware iterations and old SDK builds
 Old Builds/
@@ -35,6 +39,3 @@ toolchain/
 arp-attack/build/
 arp-attack/port/fm1/build/
 arp-attack/tests/host/out/
-
-# Uncomment the line below ONLY if you want to commit the main release .fwsc file:
-# !build/fm1-arp-attack-p1/generated/ARP_ATTACK_P1.fwsc
