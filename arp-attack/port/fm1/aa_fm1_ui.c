@@ -73,6 +73,13 @@ static int send(void *ctx, unsigned port, const uint8_t *m, uint8_t len)
     }
     if (port == PORT_USB) {
         if (m[0] >= 0xf0 && settings.clock_ext) return 0;    /* following an external clock: send none */
+        uint8_t re[3];                                        /* GLO MIDI OUT: the track's USB channel */
+        if (m[0] < 0xf0 && len <= 3) {
+            for (unsigned t = 0; t < AA_TRACKS; ++t)
+                if (eng.track[t].arp.p.channel == (m[0] & 15u) && settings.out_ch[t]) {
+                    memcpy(re, m, len); re[0] = (uint8_t)((m[0] & 0xf0) | (settings.out_ch[t] - 1u)); m = re; break;
+                }
+        }
         if (!(fm1_midi_ready_ports() & (1u << FM1_MIDI_USB))) { ++usb_skip; return 0; }
         int r = fm1_midi_send_port(FM1_MIDI_USB, m, len);
         if (r == -2) { ++usb_busy; return -2; }

@@ -46,7 +46,7 @@ enum param_id {
     P_MAPM, P_MAPS, P_MAPP, P_MAPT, P_MAPLO, P_MAPHI, P_MAPC, P_MAPON,
     /* global settings */
     P_START, P_CLOCK, P_SYNTH, P_USB, P_LOADX, P_LOADB,
-    P_INPORT, P_INCH, P_INHOLD, P_ONEF,
+    P_INPORT, P_INCH, P_INHOLD, P_ONEF, P_OUTCH,
     P_COUNT
 };
 
@@ -188,6 +188,7 @@ static const struct param_meta pm[P_COUNT] = {
     [P_INCH]   = {"CHAN", 1, 17, 1, F_CHAN, 0},
     [P_INHOLD] = {"KEYS", 0, 1, 1, F_NAMES, n_inhold},
     [P_ONEF]   = {"1-KEY", 0, 2, 1, F_NAMES, n_onef},
+    [P_OUTCH]  = {"CHAN", 1, 16, 1, F_NUM, 0},
 };
 
 /* ---------------- pages ---------------- */
@@ -216,8 +217,9 @@ static const struct page pages[PG_COUNT] = {
                            {"MACROS", {P_M1, P_M2, P_M3, P_M4}},
                            {"MAP", {P_MAPM, P_MAPS, P_MAPP, P_MAPT}},
                            {"MAP RNG", {P_MAPM, P_MAPLO, P_MAPHI, P_MAPC}}}},
-    [PG_GLO]  = {"GLO", 3, {{"SETUP", {P_START, P_CLOCK, P_SYNTH, P_USB}},
+    [PG_GLO]  = {"GLO", 4, {{"SETUP", {P_START, P_CLOCK, P_SYNTH, P_USB}},
                             {"MIDI IN", {P_INPORT, P_INCH, P_INHOLD, P_ONEF}},
+                            {"MIDI OUT", {P_OUTCH, P_NONE, P_NONE, P_NONE}},
                             {"LOAD", {P_LOADX, P_LOADB, P_NONE, P_NONE}}}},
 };
 
@@ -243,6 +245,11 @@ static int lane_hi(unsigned lane)
 {
     static const int8_t hi[AA_LANES] = {24, 127, 127, 4, 100, 7, 48, 127};
     return hi[lane];
+}
+/* GLO MIDI OUT: the channel track t sends on over USB, 1..16. */
+static unsigned out_chan(unsigned t)
+{
+    return settings.out_ch[t] ? settings.out_ch[t] : eng.track[t].arp.p.channel + 1u;
 }
 static unsigned port_all_have(unsigned bit)
 {
@@ -325,6 +332,7 @@ static int pv_get(unsigned id)
     case P_INCH: return settings.in_ch + 1;
     case P_INHOLD: return settings.in_latch;
     case P_ONEF: return settings.one_finger;
+    case P_OUTCH: return (int)out_chan(track_sel);
     case P_SYNTH: return (int)port_all_have(1u << PORT_INTERNAL);
     case P_USB: return (int)port_all_have(1u << PORT_USB);
     default: return 0;
@@ -452,6 +460,9 @@ static void pv_set(unsigned id, int v)
     case P_INCH: settings.in_ch = (uint8_t)(v - 1); settings_dirty = 1; break;
     case P_INHOLD: settings.in_latch = (uint8_t)v; settings_dirty = 1; break;
     case P_ONEF: settings.one_finger = (uint8_t)v; settings_dirty = 1; break;
+    case P_OUTCH:                         /* end the track's USB notes on the old channel first */
+        aa_ledger_release(&eng.ledger, 1u << PORT_USB, (uint16_t)(1u << sel_arp()->p.channel), send, 0);
+        settings.out_ch[track_sel] = (uint8_t)v; settings_dirty = 1; break;
     case P_SYNTH: port_all_set(1u << PORT_INTERNAL, v); break;
     case P_USB: port_all_set(1u << PORT_USB, v); break;
     default: break;
@@ -799,6 +810,24 @@ UI_FN static void body_glo(void)
     set_line(BR(10), check_ok ? C_OK : C_HOT, check_text);
 }
 
+/* GLO MIDI OUT: each track's USB channel, and whether it sends to USB at all. */
+UI_FN static void body_midiout(void)
+{
+    char b[24], *p;
+    for (unsigned t = 0; t < AA_TRACKS; ++t) {
+        const struct aa_arp *a = &eng.track[t].arp;
+        p = put_u(b, t + 1, 1);
+        *p++ = (char)(t == track_sel ? '>' : ' ');
+        p = put_s(p, a->p.source == AA_SRC_BASS ? "BASS" : a->p.source == AA_SRC_MIRROR ? "MIRR" : n_algo[a->p.algo]);
+        while (p < b + 8) *p++ = ' ';
+        p = put_s(p, "CH "); p = put_u(p, out_chan(t), 1);
+        while (p < b + 15) *p++ = ' ';
+        put_s(p, (a->p.ports & (1u << PORT_USB)) ? "USB" : "OFF");
+        set_line(BR(3) + t, C_INK, b);
+        track_colours(BR(3) + t, t);
+    }
+}
+
 /* ---------------- screen ---------------- */
 /* Knob icons: these parameters have their own; the rest get one by format. */
 static const uint8_t p_icon[P_COUNT] = {
@@ -885,7 +914,7 @@ UI_FN static void pages_compose(void)
     case PG_EDIT: body_lane(1); break;
     case PG_LFO: body_mod(); break;
     case PG_FX: if (sub_idx[PG_FX] >= 2) body_macros(); else body_tracks(); break;
-    case PG_GLO: body_glo(); break;
+    case PG_GLO: if (sub_idx[PG_GLO] == 2) body_midiout(); else body_glo(); break;
     case PG_HOME: if (sub_idx[PG_HOME] == 1) body_sounds(); else body_tracks(); break;
     default: body_tracks(); break;
     }

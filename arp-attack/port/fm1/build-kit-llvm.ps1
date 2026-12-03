@@ -11,7 +11,7 @@
 # Nothing is flashed: the result is an ELF, a report and (with -Package) a .fwsc.
 [CmdletBinding()]
 param(
-    [string]$Kit = (Join-Path $PSScriptRoot '..\..\..\FM1-Open-V14-Development-Kit'),
+    [string]$Kit = (Join-Path $PSScriptRoot '..\..\..\Study\FM1-Open-V14-Development-Kit'),
     [string]$Toolchain = (Join-Path $PSScriptRoot '..\..\..\toolchain\pi32v2-llvm-23.1.6-2'),
     [string]$Out = (Join-Path $PSScriptRoot '..\..\..\build\fm1-open-v14-llvm'),
     [string[]]$ExtraSources = @(),

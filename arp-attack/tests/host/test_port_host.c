@@ -117,7 +117,7 @@ int main(void)
     /* ---- page tour: every page and subpage, every knob both ways ---- */
     enum { B_OCTD, B_OCTU, B_FX, B_SCL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC };
     static const unsigned page_button[] = {B_HOME, B_ARP, B_SCL, B_SEQ, B_EDIT, B_ENV, B_LFO, B_FX, B_GLO};
-    static const unsigned subs[] = {2, 4, 2, 2, 1, 2, 3, 5, 3};
+    static const unsigned subs[] = {2, 4, 2, 2, 1, 2, 3, 5, 4};
     int too_long = 0, empty_title = 0, pages_seen = 0;
     for (unsigned pg = 0; pg < 9; ++pg) {
         for (unsigned sp = 0; sp < subs[pg]; ++sp) {
@@ -132,7 +132,7 @@ int main(void)
         }
     }
     CHECK(aa_fm1_truncated == 0, "no screen text was cut off (%u rows)", aa_fm1_truncated);
-    CHECK(pages_seen == 24 && !too_long && !empty_title, "page tour: 24 subpages, every row fits 20 columns (%d long)", too_long);
+    CHECK(pages_seen == 25 && !too_long && !empty_title, "page tour: 25 subpages, every row fits 20 columns (%d long)", too_long);
     buttons_now = 1u << B_ARP; pass(); buttons_now = 0; pass(); aa_fm1_compose();
     for (int i = 0; i < 4 && strncmp(aa_fm1_row(0), "ARP PATTERN", 11); ++i) {
         buttons_now = 1u << B_ARP; pass(); buttons_now = 0; pass(); aa_fm1_compose();
@@ -281,6 +281,34 @@ int main(void)
         CHECK(!e->running && !strcmp(aa_fm1_notice(), "NO CLOCK"), "CLOCK EXT: a lost clock stops the transport (%s)", aa_fm1_notice());
         st->clock_ext = 0;
         midi(FM1_MIDI_USB, 0x80, 60, 0, 3); midi(FM1_MIDI_USB, 0x80, 63, 0, 3); midi(FM1_MIDI_USB, 0x80, 67, 0, 3); pass();
+    }
+
+    /* ---- MIDI out: GLO > MIDI OUT sets a track's USB channel; the FM-1 synth keeps its own ---- */
+    {
+        struct aa_settings *st = aa_fm1_settings_rw();
+        st->clock_ext = 0; memset(st->out_ch, 0, sizeof st->out_ch);     /* the page tour turned K1 */
+        aa_fm1_compose();
+        for (int i = 0; i < 6 && strncmp(aa_fm1_row(0), "GLO MIDI OUT", 12); ++i) {
+            buttons_now = 1u << B_GLO; pass(); buttons_now = 0; pass(); aa_fm1_compose();
+        }
+        CHECK(!strncmp(aa_fm1_row(0), "GLO MIDI OUT 3/4", 16), "MIDI out: GLO's third page is MIDI OUT (%s)", aa_fm1_row(0));
+        enc_now[0] = -7; pass(); enc_now[0] = 0;
+        aa_fm1_compose();
+        CHECK(!strcmp(aa_fm1_tile_name(0), "CHAN") && strstr(aa_fm1_row(ROW_BODY + 0), "CH 1") && strstr(aa_fm1_row(ROW_BODY + 7), "CH 10"),
+              "MIDI out: K1 CHAN; tracks listed with their channels (%s / %s)", aa_fm1_row(ROW_BODY + 0), aa_fm1_row(ROW_BODY + 7));
+        enc_now[2] = 11; pass(); enc_now[2] = 0; pass(); aa_fm1_compose();
+        CHECK(st->out_ch[0] == 12 && strstr(aa_fm1_row(ROW_BODY + 0), "CH 12") && e->track[0].arp.p.channel == 0,
+              "MIDI out: K1 sets track 1 to channel 12, its synth channel stays 1 (%u, %s)", st->out_ch[0], aa_fm1_row(ROW_BODY + 0));
+        enc_now[0] = 1; pass(); enc_now[0] = 0; aa_fm1_compose();
+        CHECK(aa_fm1_track() == 1 && aa_fm1_row(ROW_BODY + 1)[1] == '>', "MIDI out: SELECT moves down the track list");
+        if (!e->running) { buttons_now = 1u << B_PLAY; pass(); buttons_now = 0; pass(); }
+        usb_ready = 1; memset(usb_ch_on, 0, sizeof usb_ch_on);
+        unsigned syn0 = ch_on[0];
+        passes(300);
+        CHECK(usb_ch_on[11] > 0 && usb_ch_on[0] == 0 && ch_on[0] > syn0,
+              "MIDI out: track 1 plays on USB channel 12 and the FM-1 synth's track 1 (USB ch12 %u, ch1 %u, synth %u)",
+              usb_ch_on[11], usb_ch_on[0], ch_on[0] - syn0);
+        usb_ready = 0; st->out_ch[0] = 0;
     }
 
     printf("%d checks, %d failures\n", checks, failures);

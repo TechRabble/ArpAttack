@@ -13,7 +13,8 @@ struct aa_settings {
     uint8_t clock_ext;            /* 1: follow incoming MIDI clock */
     uint8_t in_latch;             /* 0 PLAY: hold notes to play; 1 LATCH: the chord stays after release */
     uint8_t one_finger;           /* 0 off, 1 one note plays its scale triad, 2 its seventh chord */
-    uint8_t reserved[26];         /* room for later settings without a format change */
+    uint8_t out_ch[8];            /* USB MIDI out channel per track: 0 the track's own, else 1..16 */
+    uint8_t reserved[18];         /* room for later settings without a format change */
 };
 enum { AA_STORE_OK = 0, AA_STORE_EMPTY = 1, AA_STORE_UNAVAILABLE = -1, AA_STORE_IO = -2 };
 

@@ -82,8 +82,15 @@ int groove_factory_load(unsigned index)
     for (unsigned t = 0; t < 8; ++t) { synth[t].type = set_type[t]; synth[t].program = set_prog[t]; }
     return 0;
 }
-unsigned fm1_midi_ready_ports(void) { return 0; }       /* USB not ready, as in the emulator */
-int fm1_midi_send_port(unsigned port, const uint8_t *m, size_t n) { (void)port; (void)m; (void)n; ++usb_sends; return -1; }
+static unsigned usb_ready, usb_ch_on[16];                /* a test can connect USB and count note-ons per channel */
+unsigned fm1_midi_ready_ports(void) { return usb_ready ? 1u << FM1_MIDI_USB : 0; }   /* default: not ready, as in the emulator */
+int fm1_midi_send_port(unsigned port, const uint8_t *m, size_t n)
+{
+    (void)port; ++usb_sends;
+    if (!usb_ready) return -1;
+    if (n == 3 && (m[0] & 0xf0) == 0x90 && m[2]) ++usb_ch_on[m[0] & 15];
+    return 0;
+}
 
 /* The kit's MIDI router (midi_router.c's fm1_app_midi_received, renamed in the
  * firmware build): counts what the port passes on to the FM-1's own synth. */

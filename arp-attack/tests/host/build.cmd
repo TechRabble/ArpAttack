@@ -23,7 +23,7 @@ for %%T in (test_timing test_arp test_lanes test_harmony test_engine test_humani
   )
 )
 rem The real FM-1 port, on the PC with SDK stand-ins (kit headers in host-test mode).
-set KIT=%ROOT%\..\FM1-Open-V14-Development-Kit
+set KIT=%ROOT%\..\Study\FM1-Open-V14-Development-Kit
 cl /nologo /std:c11 /W3 /O2 /DFM1_HOST_TEST /I"%ROOT%\core" /I"%ROOT%\port\fm1" /I"%KIT%\sdk\include" /I"%KIT%\app" /I"%KIT%\app\synth" /I"%KIT%\app\board" /I"%KIT%\sdk\config" "%~dp0test_port_host.c" "%ROOT%\port\fm1\aa_fm1_ui.c" "%ROOT%\port\fm1\aa_fm1_store.c" %CORE% /Fo"%OUT%\\" /Fe"%OUT%\test_port_host.exe" >"%OUT%\test_port_host.build.log"
 if !errorlevel! neq 0 (
   echo BUILD FAILED: test_port_host
