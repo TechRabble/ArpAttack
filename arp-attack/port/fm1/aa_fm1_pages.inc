@@ -790,9 +790,7 @@ UI_FN static void body_macros(void)
 UI_FN static void body_glo(void)
 {
     char b[24], *p;
-    p = put_s(b, "START WITH ");
-    put_s(p, settings.start_blank ? "BLANK" : "EXPLORING");
-    set_line(BR(3), C_TEXT, b);
+    set_line(BR(3), C_TEXT, "ARP ATTACK " AA_VERSION);   /* START itself shows on K1 */
     set_line(BR(4), settings_dirty ? C_HOT : C_DIM, settings_dirty ? "SAVE TO KEEP IT" : "SAVED");
     p = put_s(b, "MIDI IN "); p = put_u(p, mi_count, 1);
     p = put_s(p, " LOST "); put_u(p, mi_dropped, 1);

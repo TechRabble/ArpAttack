@@ -10,8 +10,11 @@
 param([string]$Name = '', [int]$Ms = 3000, [string[]]$Flags = @(), [switch]$NoBuild, [switch]$Wake,
       [string]$Keys = '', [switch]$Live, [string]$Snap = '', [string]$Tag = '')
 $ErrorActionPreference = 'Stop'
-if (!$Name) { $Name = $(if ($Wake) { 'ARP_ATTACK_P1_WAKE' } else { 'ARP_ATTACK_P1' }) + $(if ($Tag) { '_' + $Tag.ToUpper() } else { '' }) }
 $r = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
+# The firmware file is named from the version in aa_version.h, e.g. ARP_ATTACK_1.1.0.fwsc.
+$ver = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\aa_version.h"), '(?m)^#define AA_VERSION "(\d+\.\d+\.\d+)"')
+if (!$ver.Success) { throw 'AA_VERSION missing from aa_version.h' }
+if (!$Name) { $Name = 'ARP_ATTACK_' + $ver.Groups[1].Value + $(if ($Wake) { '_WAKE' } else { '' }) + $(if ($Tag) { '_' + $Tag.ToUpper() } else { '' }) }
 $out = Join-Path $r ('build\fm1-arp-attack-p1' + $(if ($Wake) { '-wake' } else { '' }) + $(if ($Tag) { '-' + $Tag.ToLower() } else { '' }))
 if (!$NoBuild) {
     $core = Get-ChildItem "$r\arp-attack\core\*.c" | ForEach-Object FullName

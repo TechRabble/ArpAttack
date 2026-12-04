@@ -28,6 +28,7 @@ unsigned aa_fm1_row_hl(unsigned r);
 void aa_fm1_compose(void);
 unsigned aa_fm1_page(void);
 unsigned aa_fm1_track(void);
+#include "aa_version.h"
 #include "aa_fm1_store.h"
 const struct aa_settings *aa_fm1_settings(void);
 struct aa_settings *aa_fm1_settings_rw(void);
@@ -282,6 +283,13 @@ int main(void)
         st->clock_ext = 0;
         midi(FM1_MIDI_USB, 0x80, 60, 0, 3); midi(FM1_MIDI_USB, 0x80, 63, 0, 3); midi(FM1_MIDI_USB, 0x80, 67, 0, 3); pass();
     }
+
+    /* ---- version: GLO > SETUP names the firmware version (aa_version.h) ---- */
+    aa_fm1_compose();
+    for (int i = 0; i < 6 && strncmp(aa_fm1_row(0), "GLO SETUP", 9); ++i) {
+        buttons_now = 1u << B_GLO; pass(); buttons_now = 0; pass(); aa_fm1_compose();
+    }
+    CHECK(!strcmp(aa_fm1_row(ROW_BODY + 0), "ARP ATTACK " AA_VERSION), "GLO SETUP shows the version (%s)", aa_fm1_row(ROW_BODY + 0));
 
     /* ---- MIDI out: GLO > MIDI OUT sets a track's USB channel; the FM-1 synth keeps its own ---- */
     {

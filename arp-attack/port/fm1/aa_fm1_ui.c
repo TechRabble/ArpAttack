@@ -16,6 +16,7 @@
 #include "fm1_device.h"
 #include "aa_engine.h"
 #include "aa_fm1_store.h"
+#include "aa_version.h"
 #include <string.h>
 #ifdef FM1_HOST_TEST
 #include <stdio.h>
