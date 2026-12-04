@@ -1,8 +1,8 @@
 {
-  "what": "Generative MIDI performance arpeggiator and pattern instrument for the M-VAVE FM-1.",
-  "author": "Vern Sakai",
-  "kinds": ["groove"],
-  "cheat": "https://raw.githubusercontent.com/TopRouser/ArpAttack/main/docs/guide/Arp-Attack-User-Guide.pdf",
+  "what": "Arp Attack is the midi POWER UP!: a generative band that follows your lead. Midi In: Hold a chord and eight parts answer with every part moving in its own rhythm and register. Change the chord and the whole band follows. Plug in any MIDI keyboard and play it like a hardware arpeggiator. Midi Out lets 8 lanes control 8 tracks in your DAW.",
+  "author": "VM Sakai",
+  "kinds": ["Instrument", "Midi Controller", "Groovebox"],
+  "cheat": "https://raw.githubusercontent.com/TechRabble/ArpAttack/main/docs/guide/Arp-Attack-User-Guide.pdf",
   "image": "docs/card.png",
   "color": "#FF7A00",
   "sounds": "none",
