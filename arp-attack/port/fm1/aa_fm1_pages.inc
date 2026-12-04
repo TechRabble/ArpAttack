@@ -11,6 +11,7 @@
  *   PRESETS       scene 1-8          PLAY       start / stop
  *   OCT- / OCT+   chord octave (EDIT: step bank 1-16 / 17-32)
  *   REC           undo the last performance change
+ *   SAVE + REC    the FM-1's own synth on/off (an orange X on the info line when off)
  *   keys          chords (shared harmony). EDIT: steps of the bank.
  *                 FX: lower 8 = mute tracks 1-8 at the next bar, next 5 =
  *                 fills while held; upper 8 = scene 1-8 at the next bar
@@ -899,11 +900,13 @@ UI_FN static void pages_compose(void)
             p = put_u(b + 13, (unsigned)(mt / (4 * AA_PPQN)) % 100u + 1u, 2); *p++ = '.';
             put_u(p, (unsigned)(mt / AA_PPQN % 4) + 1, 1);
         }
-        b[17] = ' '; b[18] = 'S'; put_u(b + 19, ui_scene + 1u, 1);
+        const int synth_off = !port_all_have(1u << PORT_INTERNAL);
+        b[17] = synth_off ? 'X' : ' '; b[18] = 'S'; put_u(b + 19, ui_scene + 1u, 1);   /* X: FM-1 synth off */
         set_line(ROW_INFO, C_TEXT, b);
         set_cols(ROW_INFO, 0, 1, eng.running ? C_OK : C_DIM, C_BACK);
         set_cols(ROW_INFO, 5, 13, C_OK, C_BACK);
         set_cols(ROW_INFO, 13, 20, C_DIM, C_BACK);
+        if (synth_off) set_cols(ROW_INFO, 17, 18, C_HOT, C_BACK);
     }
     /* bands 7-14: body */
     switch (page) {
@@ -974,7 +977,13 @@ UI_FN static void pages_input(const struct fm1_controls *in, uint32_t pressed, i
         else if (eng.running) aa_engine_stop(&eng, send, 0);
         else aa_engine_start(&eng, now, hw_hz_measured / 100);
     }
-    if (pressed & (1u << B_REC)) say(aa_engine_undo(&eng) ? "UNDO" : "NOTHING TO UNDO");
+    if (pressed & (1u << B_REC)) {
+        if (in->buttons & (1u << B_SAVE)) {              /* SAVE + REC: the FM-1's own synth on/off (GLO SETUP SYNTH) */
+            const int on = !port_all_have(1u << PORT_INTERNAL);   /* sounding notes keep their queued note-offs */
+            port_all_set(1u << PORT_INTERNAL, on);
+            say(on ? "FM-1 SYNTH ON" : "FM-1 SYNTH OFF");
+        } else say(aa_engine_undo(&eng) ? "UNDO" : "NOTHING TO UNDO");
+    }
     if (pressed & (1u << B_SAVE) && page == PG_GLO) {
         int r = aa_settings_save(&settings);
         if (!r) settings_dirty = 0;

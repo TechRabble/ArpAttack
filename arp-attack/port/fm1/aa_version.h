@@ -6,5 +6,5 @@
  * minor: new features; patch: fixes only. */
 #ifndef AA_VERSION_H
 #define AA_VERSION_H
-#define AA_VERSION "1.1.0"
+#define AA_VERSION "1.2.0"
 #endif

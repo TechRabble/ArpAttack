@@ -284,6 +284,35 @@ int main(void)
         midi(FM1_MIDI_USB, 0x80, 60, 0, 3); midi(FM1_MIDI_USB, 0x80, 63, 0, 3); midi(FM1_MIDI_USB, 0x80, 67, 0, 3); pass();
     }
 
+    /* ---- SAVE + REC: the FM-1's own synth on/off from any page ---- */
+    {
+        buttons_now = 1u << B_ARP; pass(); buttons_now = 0; pass();
+        if (!e->running) { buttons_now = 1u << B_PLAY; pass(); buttons_now = 0; pass(); }
+        passes(100);
+        usb_ready = 1;
+        buttons_now = 1u << B_SAVE; pass(); buttons_now |= 1u << B_REC; pass(); buttons_now = 0; pass();
+        aa_fm1_compose();
+        unsigned off_all = 1;
+        for (unsigned t = 0; t < 8; ++t) if (e->track[t].arp.p.ports & (1u << 2)) off_all = 0;
+        CHECK(off_all && !strcmp(aa_fm1_notice(), "FM-1 SYNTH OFF") && !strcmp(aa_fm1_row(ROW_INFO), "FM-1 SYNTH OFF"),
+              "SAVE + REC on ARP: FM-1 synth off, with a notice (%s)", aa_fm1_row(ROW_INFO));
+        passes(100);                                        /* notes already queued finish */
+        unsigned p0 = posts_on, u0 = 0, u1 = 0;
+        for (unsigned c = 0; c < 16; ++c) u0 += usb_ch_on[c];
+        passes(300);
+        for (unsigned c = 0; c < 16; ++c) u1 += usb_ch_on[c];
+        aa_fm1_compose();
+        CHECK(aa_fm1_row(ROW_INFO)[17] == 'X', "synth off: an X before the scene number once the notice is gone (%s)", aa_fm1_row(ROW_INFO));
+        CHECK(posts_on == p0 && u1 > u0 && aa_ledger_sounding(&e->ledger, 2) == 0,
+              "synth off: no new synth notes, none left sounding, USB keeps playing (synth %u, USB %u)", posts_on - p0, u1 - u0);
+        CHECK(e->running, "SAVE + REC does not stop the band");
+        buttons_now = 1u << B_SAVE; pass(); buttons_now |= 1u << B_REC; pass(); buttons_now = 0; pass();
+        p0 = posts_on; passes(300); aa_fm1_compose();
+        CHECK(posts_on > p0 && !strcmp(aa_fm1_notice(), "FM-1 SYNTH ON") && aa_fm1_row(ROW_INFO)[17] == ' ',
+              "SAVE + REC again: synth back on, X gone (%u notes)", posts_on - p0);
+        usb_ready = 0;
+    }
+
     /* ---- version: GLO > SETUP names the firmware version (aa_version.h) ---- */
     aa_fm1_compose();
     for (int i = 0; i < 6 && strncmp(aa_fm1_row(0), "GLO SETUP", 9); ++i) {
