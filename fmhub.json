@@ -1,7 +1,7 @@
 {
   "what": "Arp Attack, the midi POWER UP!, that follows your lead. Hold a chord and eight parts move in their own way. MIDI keyboard plays it like a hardware arpeggiator. Midi Out can control 8 tracks in your DAW.",
   "author": "VM Sakai",
-  "kinds": ["Other"],
+  "kinds": ["Synth"],
   "cheat": "https://raw.githubusercontent.com/TechRabble/ArpAttack/main/docs/guide/Arp-Attack-User-Guide.pdf",
   "image": "docs/card.png",
   "color": "#FF7A00",
