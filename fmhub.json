@@ -1,7 +1,7 @@
 {
-  "what": "Arp Attack is the midi POWER UP!: a generative band that follows your lead. Midi In: Hold a chord and eight parts answer with every part moving in its own rhythm and register. Change the chord and the whole band follows. Plug in any MIDI keyboard and play it like a hardware arpeggiator. Midi Out lets 8 lanes control 8 tracks in your DAW.",
+  "what": "A generative arpeggiator and sequencer that turns held chords into eight independent parts, including arpeggios, bass, pads, melodies, and drums. Play from the FM-1 keys or a MIDI keyboard, then send all eight parts to a DAW or other synths over USB.",
   "author": "VM Sakai",
-  "kinds": ["Instrument", "Midi Controller", "Groovebox"],
+  "kinds": ["synth"],
   "cheat": "https://raw.githubusercontent.com/TechRabble/ArpAttack/main/docs/guide/Arp-Attack-User-Guide.pdf",
   "image": "docs/card.png",
   "color": "#FF7A00",
