@@ -40,3 +40,6 @@ toolchain/
 arp-attack/build/
 arp-attack/port/fm1/build/
 arp-attack/tests/host/out/
+
+# Standardized release output (Build-Release.ps1)
+/Releases/
